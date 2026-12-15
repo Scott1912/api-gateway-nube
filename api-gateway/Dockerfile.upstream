@@ -1,0 +1,11 @@
+FROM golang:alpine AS builder
+WORKDIR /app
+COPY go.mod ./
+COPY cmd/upstream ./cmd/upstream
+RUN CGO_ENABLED=0 GOOS=linux go build -o /upstream ./cmd/upstream
+
+FROM alpine:3.20
+WORKDIR /app
+COPY --from=builder /upstream /app/upstream
+EXPOSE 8081
+CMD ["/app/upstream"]
